@@ -13,7 +13,7 @@ log() {
 }
 
 fail() {
-	log "错误：$*"
+	log "Error:$*"
 	exit 1
 }
 
@@ -49,7 +49,7 @@ staged_uci() {
 }
 
 change_dhcp() {
-	staged_uci "$@" || fail "无法生成 DHCP 规则（$1），原配置保留"
+	staged_uci "$@" || fail "Unable to generate DHCP rule ($1); original configuration preserved"
 }
 
 migrate_gateways() {
@@ -61,7 +61,7 @@ migrate_gateways() {
 		preset="gw_$(printf '%s' "$address" | tr '.' '_')"
 		if [ -z "$(uci -q get device-gateway."$preset")" ]; then
 			uci set device-gateway."$preset"=gateway_preset &&
-			uci set device-gateway."$preset".label="已有网关 $address" &&
+			uci set device-gateway."$preset".label="Existing gateway $address" &&
 			uci set device-gateway."$preset".address="$address" || return 1
 		fi
 		[ "$(uci -q get device-gateway."$preset")" = gateway_preset ] &&
@@ -152,25 +152,25 @@ validate_rules() {
 		[ "$(uci -q get device-gateway."$section".enabled)" = '0' ] && continue
 		mac="$(uci -q get device-gateway."$section".mac)"
 		ip="$(uci -q get device-gateway."$section".ip)"
-		gateway="$(resolve_gateway "$section")" || fail "规则 $section 的网关预设不存在或无效"
+		gateway="$(resolve_gateway "$section")" || fail "Gateway preset for rule $section does not exist or is invalid"
 
-		valid_mac "$mac" || fail "规则 $section 的 MAC 地址无效：$mac"
-		valid_ipv4 "$ip" || fail "规则 $section 的固定 IP 无效：$ip"
+		valid_mac "$mac" || fail "Invalid MAC address in rule $section: $mac"
+		valid_ipv4 "$ip" || fail "Invalid fixed IP in rule $section: $ip"
 		[ -z "$gateway" ] || valid_ipv4 "$gateway" || \
-			fail "规则 $section 的网关无效：$gateway"
+			fail "Invalid gateway in rule $section: $gateway"
 
 		mac_lc="$(printf '%s' "$mac" | tr 'A-F' 'a-f')"
-		case "$seen_macs" in *" $mac_lc "*) fail "MAC 地址重复：$mac" ;; esac
-		case "$seen_ips" in *" $ip "*) fail "固定 IP 重复：$ip" ;; esac
+		case "$seen_macs" in *" $mac_lc "*) fail "Duplicate MAC address: $mac" ;; esac
+		case "$seen_ips" in *" $ip "*) fail "Duplicate fixed IP: $ip" ;; esac
 		seen_macs="$seen_macs$mac_lc "
 		seen_ips="$seen_ips$ip "
 
-		dns_list="$(resolve_dns "$section")" || fail "规则 $section 的 DNS 预设无效"
+		dns_list="$(resolve_dns "$section")" || fail "Invalid DNS preset in rule $section"
 		if [ "$(uci -q get device-gateway."$section".dns_mode)" = custom ]; then
-			[ -n "$(printf '%s' "$dns_list" | tr -d '[:space:]')" ] || fail "规则 $section 的自定义 DNS 为空"
+			[ -n "$(printf '%s' "$dns_list" | tr -d '[:space:]')" ] || fail "Custom DNS for rule $section is empty"
 		fi
 		for dns in $dns_list; do
-			valid_ipv4 "$dns" || fail "规则 $section 的 DNS 无效：$dns"
+			valid_ipv4 "$dns" || fail "Invalid DNS server in rule $section: $dns"
 		done
 	done
 }
@@ -180,8 +180,8 @@ apply_rule() {
 	local mac ip gateway dns_list id tag host existing native_ip native_tag option
 	mac="$(uci -q get device-gateway."$section".mac | tr 'A-F' 'a-f')"
 	ip="$(uci -q get device-gateway."$section".ip)"
-	gateway="$(resolve_gateway "$section")" || fail "读取网关预设失败"
-	dns_list="$(resolve_dns "$section")" || fail "读取 DNS 预设失败"
+	gateway="$(resolve_gateway "$section")" || fail "Failed to read gateway preset"
+	dns_list="$(resolve_dns "$section")" || fail "Failed to read DNS preset"
 	set -- $dns_list
 	id="$(printf '%s' "$mac" | tr -d ':')"
 	tag="${TAG_PREFIX}${id}"
@@ -190,11 +190,11 @@ apply_rule() {
 	for existing in $(sections_of_type dhcp host); do
 		[ "$existing" != "$host" ] || continue
 		[ "$(staged_uci get dhcp."$existing".ip)" != "$ip" ] ||
-			fail "$ip 已由系统另一条静态租约使用"
+			fail "$ip is already used by another system static lease"
 	done
 	if [ -z "$host" ]; then
 		host="dg_host_${id}"
-		[ -z "$(staged_uci get dhcp."$host")" ] || fail "$host 与原有 DHCP 配置重名"
+		[ -z "$(staged_uci get dhcp."$host")" ] || fail "$host conflicts with an existing DHCP configuration name"
 		change_dhcp set dhcp."$host"=host
 		change_dhcp set dhcp."$host".dg_owner="$OWNER"
 		change_dhcp add_list dhcp."$host".mac="$mac"
@@ -202,16 +202,16 @@ apply_rule() {
 		printf 'dhcp-host=%s,set:%s,%s\n' "$mac" "$tag" "$ip" >> "$WORK/syntax.conf"
 	else
 		native_ip="$(staged_uci get dhcp."$host".ip)"
-		[ "$native_ip" = "$ip" ] || fail "$mac 已有系统静态租约（${native_ip:-未设置 IP}），请在原租约中调整"
+		[ "$native_ip" = "$ip" ] || fail "$mac already has a system static lease (${native_ip:-no IP set}); adjust the original lease instead"
 		if [ -n "$gateway" ] || [ "$#" -gt 0 ]; then
 			case "$(staged_uci get dhcp."$host".mac)" in
-				*' '*) fail "$mac 属于多 MAC 静态租约，不能单独追加网关或 DNS" ;;
+				*' '*) fail "$mac belongs to a multi-MAC static lease, so gateway or DNS cannot be appended separately" ;;
 			esac
 			for native_tag in $(staged_uci get dhcp."$host".tag); do
 				for option in $(staged_uci get dhcp."$native_tag".dhcp_option) $(staged_uci get dhcp."$native_tag".dhcp_option_force); do
 					case "$option" in
-						3,*|option:router,*) [ -z "$gateway" ] || fail "$mac 原有 DHCP 标签 $native_tag 已指定网关" ;;
-						6,*|option:dns-server,*) [ "$#" -eq 0 ] || fail "$mac 原有 DHCP 标签 $native_tag 已指定 DNS" ;;
+						3,*|option:router,*) [ -z "$gateway" ] || fail "$mac already has a gateway specified by existing DHCP tag $native_tag" ;;
+						6,*|option:dns-server,*) [ "$#" -eq 0 ] || fail "$mac already has DNS specified by existing DHCP tag $native_tag" ;;
 					esac
 				done
 			done
@@ -219,7 +219,7 @@ apply_rule() {
 	fi
 
 	if [ -n "$gateway" ] || [ "$#" -gt 0 ]; then
-		[ -z "$(staged_uci get dhcp."$tag")" ] || fail "$tag 与原有 DHCP 标签重名"
+		[ -z "$(staged_uci get dhcp."$tag")" ] || fail "$tag conflicts with an existing DHCP tag name"
 		change_dhcp set dhcp."$tag"=tag
 		change_dhcp set dhcp."$tag".dg_owner="$OWNER"
 		if [ -n "$gateway" ]; then
@@ -237,11 +237,11 @@ apply_rule() {
 }
 
 if [ "${1:-}" = '--migrate' ]; then
-	migrate_gateways || fail '旧网关迁移失败'
+	migrate_gateways || fail 'Legacy gateway migration failed'
 	exit 0
 fi
 
-WORK="$(mktemp -d /tmp/device-gateway.XXXXXX)" || fail '无法创建临时目录'
+WORK="$(mktemp -d /tmp/device-gateway.XXXXXX)" || fail 'Unable to create temporary directory'
 PUBLISH=''
 cleanup() {
 	[ -z "$PUBLISH" ] || rm -f "$PUBLISH"
@@ -252,7 +252,7 @@ trap cleanup EXIT
 mkdir "$WORK/delta" "$WORK/next" "$WORK/empty" &&
 	cp -p /etc/config/dhcp "$WORK/dhcp" &&
 	cp -p "$WORK/dhcp" "$WORK/previous" &&
-	touch "$WORK/syntax.conf" || fail '无法暂存 DHCP 配置'
+	touch "$WORK/syntax.conf" || fail 'Unable to stage DHCP configuration'
 remove_managed_data
 
 enabled="$(uci -q get device-gateway.main.enabled)"
@@ -269,13 +269,13 @@ sed '/^package dhcp$/d' "$WORK/expected" > "$WORK/next/dhcp" &&
 	chmod 600 "$WORK/next/dhcp" &&
 	uci -q -c "$WORK/next" -C "$WORK/next" -P "$WORK/empty" export dhcp > "$WORK/committed" &&
 	cmp -s "$WORK/expected" "$WORK/committed" ||
-	fail '暂存规则没有完整写入，原配置保留'
+	fail 'Staged rules were not written completely; original configuration preserved'
 dnsmasq --test --conf-file="$WORK/syntax.conf" >/dev/null 2>&1 ||
-	fail '生成的 DHCP 规则未通过 dnsmasq 校验，原配置保留'
+	fail 'Generated DHCP rules failed dnsmasq validation; original configuration preserved'
 [ "${1:-}" != '--check' ] || exit 0
-cmp -s "$WORK/previous" /etc/config/dhcp || fail '检测到系统 DHCP 配置同时被修改，请重新应用'
+cmp -s "$WORK/previous" /etc/config/dhcp || fail 'The system DHCP configuration was modified concurrently; apply again'
 if cmp -s "$WORK/next/dhcp" "$WORK/previous"; then
-	log '同步完成，生成规则无需变更'
+	log 'Synchronization complete; generated rules are unchanged'
 	exit 0
 fi
 
@@ -296,14 +296,14 @@ restart_dnsmasq() {
 	return 1
 }
 
-publish "$WORK/next/dhcp" || fail '无法写入 DHCP 配置，原配置保留'
+publish "$WORK/next/dhcp" || fail 'Unable to write DHCP configuration; original configuration preserved'
 if ! restart_dnsmasq; then
 	if publish "$WORK/previous" && restart_dnsmasq; then
-		fail '新配置启动失败，已恢复上一份 DHCP 配置'
+		fail 'The new configuration failed to start; previous DHCP configuration restored'
 	fi
-	fail 'DHCP 启动失败，自动恢复未通过检查，请查看系统日志'
+	fail 'DHCP failed to start and automatic rollback did not pass verification; check the system log'
 fi
 
-log 'DHCP 已加载规则，等待客户端更新租约'
+log 'DHCP rules loaded; waiting for clients to renew leases'
 exit 0
 

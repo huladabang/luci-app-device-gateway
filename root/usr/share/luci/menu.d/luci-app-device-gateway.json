@@ -1,6 +1,6 @@
 {
 	"admin/network/device-gateway": {
-		"title": "指定网关",
+		"title": "Device Gateway",
 		"order": 65,
 		"action": {
 			"type": "view",

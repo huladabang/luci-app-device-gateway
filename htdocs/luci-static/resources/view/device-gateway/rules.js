@@ -11,6 +11,67 @@
 var config = 'device-gateway';
 var statusPath = '/tmp/device-gateway.status';
 
+var BACKEND_TEXT = {
+	'Failed to read gateway preset': _('Failed to read gateway preset'),
+	'Failed to read DNS preset': _('Failed to read DNS preset'),
+	'Legacy gateway migration failed': _('Legacy gateway migration failed'),
+	'Unable to create temporary directory': _('Unable to create temporary directory'),
+	'Unable to stage DHCP configuration': _('Unable to stage DHCP configuration'),
+	'Staged rules were not written completely; original configuration preserved': _('Staged rules were not written completely; original configuration preserved'),
+	'Generated DHCP rules failed dnsmasq validation; original configuration preserved': _('Generated DHCP rules failed dnsmasq validation; original configuration preserved'),
+	'The system DHCP configuration was modified concurrently; apply again': _('The system DHCP configuration was modified concurrently; apply again'),
+	'Synchronization complete; generated rules are unchanged': _('Synchronization complete; generated rules are unchanged'),
+	'Unable to write DHCP configuration; original configuration preserved': _('Unable to write DHCP configuration; original configuration preserved'),
+	'The new configuration failed to start; previous DHCP configuration restored': _('The new configuration failed to start; previous DHCP configuration restored'),
+	'DHCP failed to start and automatic rollback did not pass verification; check the system log': _('DHCP failed to start and automatic rollback did not pass verification; check the system log'),
+	'DHCP rules loaded; waiting for clients to renew leases': _('DHCP rules loaded; waiting for clients to renew leases')
+};
+
+var BACKEND_PATTERNS = [
+	{ re: /^Unable to generate DHCP rule \((.+)\); original configuration preserved$/, fmt: _('Unable to generate DHCP rule (%s); original configuration preserved') },
+	{ re: /^Gateway preset for rule (\S+) does not exist or is invalid$/, fmt: _('Gateway preset for rule %s does not exist or is invalid') },
+	{ re: /^Invalid MAC address in rule (\S+): (.+)$/, fmt: _('Invalid MAC address in rule %s: %s') },
+	{ re: /^Invalid fixed IP in rule (\S+): (.+)$/, fmt: _('Invalid fixed IP in rule %s: %s') },
+	{ re: /^Invalid gateway in rule (\S+): (.+)$/, fmt: _('Invalid gateway in rule %s: %s') },
+	{ re: /^Duplicate MAC address: (.+)$/, fmt: _('Duplicate MAC address: %s') },
+	{ re: /^Duplicate fixed IP: (.+)$/, fmt: _('Duplicate fixed IP: %s') },
+	{ re: /^Invalid DNS preset in rule (\S+)$/, fmt: _('Invalid DNS preset in rule %s') },
+	{ re: /^Custom DNS for rule (\S+) is empty$/, fmt: _('Custom DNS for rule %s is empty') },
+	{ re: /^Invalid DNS server in rule (\S+): (.+)$/, fmt: _('Invalid DNS server in rule %s: %s') },
+	{ re: /^(\S+) is already used by another system static lease$/, fmt: _('%s is already used by another system static lease') },
+	{ re: /^(\S+) conflicts with an existing DHCP configuration name$/, fmt: _('%s conflicts with an existing DHCP configuration name') },
+	{ re: /^(\S+) already has a system static lease \((.+)\); adjust the original lease instead$/, fmt: _('%s already has a system static lease (%s); adjust the original lease instead') },
+	{ re: /^(\S+) belongs to a multi-MAC static lease, so gateway or DNS cannot be appended separately$/, fmt: _('%s belongs to a multi-MAC static lease, so gateway or DNS cannot be appended separately') },
+	{ re: /^(\S+) already has a gateway specified by existing DHCP tag (\S+)$/, fmt: _('%s already has a gateway specified by existing DHCP tag %s') },
+	{ re: /^(\S+) already has DNS specified by existing DHCP tag (\S+)$/, fmt: _('%s already has DNS specified by existing DHCP tag %s') },
+	{ re: /^(\S+) conflicts with an existing DHCP tag name$/, fmt: _('%s conflicts with an existing DHCP tag name') }
+];
+
+function backendText(text) {
+	if (typeof text !== 'string')
+		return text;
+	var prefix = '';
+	if (text.indexOf('Error:') === 0) {
+		prefix = _('Error:');
+		text = text.slice(6);
+	}
+	if (BACKEND_TEXT[text])
+		return prefix + BACKEND_TEXT[text];
+	for (var i = 0; i < BACKEND_PATTERNS.length; i++) {
+		var match = text.match(BACKEND_PATTERNS[i].re);
+		if (match)
+			return prefix + BACKEND_PATTERNS[i].fmt.format.apply(BACKEND_PATTERNS[i].fmt, match.slice(1));
+	}
+	return prefix + text;
+}
+
+function backendStatusText(value) {
+	var stamp = value.match(/^(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}) · ([\s\S]*)$/);
+	if (!stamp)
+		return backendText(value);
+	return stamp[1] + ' · ' + backendText(stamp[2]);
+}
+
 function isIPv4(ip) {
 	var parts = ip.split('.');
 	return parts.length === 4 && parts.every(function(octet) {
@@ -54,22 +115,22 @@ return view.extend({
 		var lan = data[2];
 		var lanIp = lan ? lan.getIPAddr() : null;
 		var hosts = {};
-		var m = new form.Map('device-gateway', _('指定网关'),
-			_('为指定设备分配固定 IPv4 地址、网关和 DNS。网关和 DNS 均选择继承时，只分配固定 IP。IPv6 由系统单独配置。'));
+		var m = new form.Map('device-gateway', _('Device Gateway'),
+			_('Assign fixed IPv4 addresses, gateways, and DNS servers to selected devices. When both gateway and DNS are inherited, only the fixed IP address is assigned. IPv6 is configured separately by the system.'));
 
-		var g = m.section(form.NamedSection, 'main', 'settings', _('全局设置'));
+		var g = m.section(form.NamedSection, 'main', 'settings', _('Global settings'));
 		g.anonymous = true;
 		g.addremove = false;
 
-		var o = g.option(form.Flag, 'enabled', _('启用设备网关规则'));
+		var o = g.option(form.Flag, 'enabled', _('Enable device gateway rules'));
 		o.default = '1';
 		o.rmempty = false;
-		o.description = _('关闭后会清理插件生成的 DHCP 标签，但保留用户原有的静态租约。');
+		o.description = _('When disabled, DHCP tags generated by this plugin are removed while existing user-created static leases are preserved.');
 
-		var presets = m.section(form.TableSection, 'gateway_preset', _('网关预设'));
+		var presets = m.section(form.TableSection, 'gateway_preset', _('Gateway presets'));
 		presets.anonymous = true;
 		presets.addremove = true;
-		var defaultGatewayLabel = lanIp ? _('默认网关 · %s').format(lanIp) : _('默认网关');
+		var defaultGatewayLabel = lanIp ? _('Default gateway · %s').format(lanIp) : _('Default gateway');
 		function isDefaultAddress(address) {
 			return Boolean(lanIp && address === lanIp);
 		}
@@ -77,15 +138,15 @@ return view.extend({
 			return !isDefaultAddress(uci.get(config, id, 'address'));
 		};
 		presets.description = lanIp
-			? _('默认网关 · %s（当前 LAN 地址，只读）').format(lanIp)
-			: _('默认网关（继承当前网络的 DHCP 设置）');
+			? _('Default gateway · %s (current LAN address, read-only)').format(lanIp)
+			: _('Default gateway (inherits DHCP settings from the current network)');
 		presets.renderSectionAdd = function() { return E([]); };
 		var renderPresets = presets.renderContents;
 		presets.renderContents = function() {
 			var section = renderPresets.apply(this, arguments);
 			var table = section.querySelector('table');
-			var labelInput = E('input', { type: 'text', 'class': 'cbi-input-text', style: 'width:100%', placeholder: _('例如：旁路由 A'), 'aria-label': _('旁路由名称') });
-			var addressInput = E('input', { type: 'text', 'class': 'cbi-input-text', style: 'width:100%', placeholder: _('IPv4 地址'), 'aria-label': _('旁路由 IPv4 地址') });
+			var labelInput = E('input', { type: 'text', 'class': 'cbi-input-text', style: 'width:100%', placeholder: _('Example: Bypass router A'), 'aria-label': _('Bypass router name') });
+			var addressInput = E('input', { type: 'text', 'class': 'cbi-input-text', style: 'width:100%', placeholder: _('IPv4 address'), 'aria-label': _('Bypass router IPv4 address') });
 			var error = E('div', { role: 'alert' });
 			function openForm() {
 				entry.style.display = '';
@@ -95,11 +156,11 @@ return view.extend({
 			}
 			var open = E('button', {
 				type: 'button', 'class': 'btn cbi-button cbi-button-neutral',
-				title: _('新增旁路由表单'),
+				title: _('Add bypass router form'),
 				'aria-expanded': 'false', 'aria-controls': 'device-gateway-preset-form',
 				disabled: m.readonly || null,
 				click: openForm
-			}, _('添加'));
+			}, _('Add'));
 			var confirm = E('button', {
 				type: 'button', 'class': 'cbi-button cbi-button-add',
 				disabled: m.readonly || null,
@@ -110,10 +171,10 @@ return view.extend({
 					}
 					var label = labelInput.value.trim();
 					var address = addressInput.value.trim();
-					var invalid = !label ? _('请输入预设名称。')
-						: !isIPv4(address) ? _('请输入有效的 IPv4 地址。')
-						: isDefaultAddress(address) ? _('这是默认网关地址，无需另建预设。')
-						: presetAddressExists(null, address) ? _('这个地址已在网关预设中。') : '';
+					var invalid = !label ? _('Enter a preset name.')
+						: !isIPv4(address) ? _('Enter a valid IPv4 address.')
+						: isDefaultAddress(address) ? _('This is the default gateway address, so no separate preset is needed.')
+						: presetAddressExists(null, address) ? _('This address already exists in the gateway presets.') : '';
 					error.textContent = invalid;
 					if (invalid)
 						return;
@@ -130,7 +191,7 @@ return view.extend({
 						confirm.disabled = false;
 					});
 				}
-			}, _('添加网关'));
+			}, _('Add gateway'));
 			var cancel = E('button', {
 				type: 'button', 'class': 'btn cbi-button',
 				click: function() {
@@ -142,7 +203,7 @@ return view.extend({
 					open.setAttribute('aria-expanded', 'false');
 					open.focus();
 				}
-			}, _('取消'));
+			}, _('Cancel'));
 			function presetActionCell(button) {
 				return E('td', { 'class': 'td cbi-section-table-cell nowrap cbi-section-actions' }, E('div', {}, button));
 			}
@@ -152,8 +213,8 @@ return view.extend({
 				presetActionCell(open)
 			]);
 			var entry = E('tr', { 'class': 'tr cbi-section-table-row', id: 'device-gateway-preset-form', style: 'display:none' }, [
-				E('td', { 'class': 'td cbi-value-field cbi-section-table-cell', 'data-title': _('名称') }, labelInput),
-				E('td', { 'class': 'td cbi-value-field cbi-section-table-cell', 'data-title': _('IPv4 地址') }, addressInput),
+				E('td', { 'class': 'td cbi-value-field cbi-section-table-cell', 'data-title': _('Name') }, labelInput),
+				E('td', { 'class': 'td cbi-value-field cbi-section-table-cell', 'data-title': _('IPv4 address') }, addressInput),
 				presetActionCell(cancel)
 			]);
 			var rows = table.tBodies[0] || table.createTBody();
@@ -162,10 +223,10 @@ return view.extend({
 			section.appendChild(actions);
 			return section;
 		};
-		var presetName = presets.option(form.Value, 'label', _('名称'));
+		var presetName = presets.option(form.Value, 'label', _('Name'));
 		presetName.editable = true;
 		presetName.rmempty = false;
-		var presetIp = presets.option(form.Value, 'address', _('IPv4 地址'));
+		var presetIp = presets.option(form.Value, 'address', _('IPv4 address'));
 		presetIp.editable = true;
 		presetIp.rmempty = false;
 		presetIp.datatype = 'ip4addr';
@@ -176,35 +237,35 @@ return view.extend({
 		}
 		presetIp.validate = function(id, value) {
 			if (!isIPv4(value))
-				return _('请输入有效的 IPv4 地址。');
+				return _('Enter a valid IPv4 address.');
 			if (isDefaultAddress(value))
-				return _('这是默认网关地址，无需另建预设。');
-			return presetAddressExists(id, value) ? _('这个地址已在网关预设中。') : true;
+				return _('This is the default gateway address, so no separate preset is needed.');
+			return presetAddressExists(id, value) ? _('This address already exists in the gateway presets.') : true;
 		};
 
-		var s = m.section(form.TableSection, 'rule', _('设备规则'));
+		var s = m.section(form.TableSection, 'rule', _('Device rules'));
 		s.anonymous = true;
 		s.addremove = true;
 		s.sortable = true;
 		s.nodescriptions = true;
-		s.addbtntitle = _('添加设备');
-		s.description = _('固定私有 MAC 可以正常使用；若手机定期轮换随机 MAC，请先将该 Wi-Fi 的私有地址模式设为“固定”。');
+		s.addbtntitle = _('Add device');
+		s.description = _('Fixed private MAC addresses work correctly. If a phone rotates randomized MAC addresses, set the private address mode for that Wi-Fi network to "fixed" first.');
 
-		o = s.option(form.Flag, 'enabled', _('启用'));
+		o = s.option(form.Flag, 'enabled', _('Enable'));
 		o.default = '1';
 		o.rmempty = false;
 		o.editable = true;
 
-		var nameOpt = s.option(form.Value, 'name', _('设备名称'));
-		nameOpt.placeholder = _('例如：客厅电视');
+		var nameOpt = s.option(form.Value, 'name', _('Device name'));
+		nameOpt.placeholder = _('Example: Living room TV');
 		nameOpt.rmempty = true;
 		nameOpt.editable = true;
 
-		var mac = s.option(form.ListValue, 'mac', _('设备 / MAC'));
+		var mac = s.option(form.ListValue, 'mac', _('Device / MAC'));
 		mac.editable = true;
 		mac.rmempty = false;
 		mac.datatype = 'macaddr';
-		mac.description = _('可以从在线设备中选择，也可以手工输入 MAC 地址。');
+		mac.description = _('Select an online device or enter a MAC address manually.');
 		hints.getMACHints(false).forEach(function(hint) {
 			var value = hint[0].toLowerCase();
 			var ip = hints.getIPAddrByMACAddr(hint[0]);
@@ -220,7 +281,7 @@ return view.extend({
 			for (var i = 0; i < s.cfgsections().length; i++) {
 				var sid = s.cfgsections()[i];
 				if (sid != section_id && (mac.formvalue(sid) || '').toLowerCase() == value)
-					return _('该 MAC 地址已经存在规则中。');
+					return _('A rule for this MAC address already exists.');
 			}
 			return true;
 		};
@@ -240,16 +301,16 @@ return view.extend({
 			}
 		};
 
-		var ipOpt = s.option(form.Value, 'ip', _('固定 IP'));
+		var ipOpt = s.option(form.Value, 'ip', _('Fixed IP'));
 		ipOpt.datatype = 'ip4addr';
 		ipOpt.rmempty = false;
-		ipOpt.placeholder = _('选择设备后自动填写');
+		ipOpt.placeholder = _('Filled automatically after selecting a device');
 		ipOpt.editable = true;
 		ipOpt.validate = function(section_id, value) {
 			for (var i = 0; i < s.cfgsections().length; i++) {
 				var sid = s.cfgsections()[i];
 				if (sid != section_id && ipOpt.formvalue(sid) == value)
-					return _('该固定 IP 已被另一条规则使用。');
+					return _('This fixed IP is already used by another rule.');
 			}
 			return true;
 		};
@@ -264,7 +325,7 @@ return view.extend({
 				nameElem.setValue(host.name);
 		};
 
-		var gateway = s.option(form.ListValue, 'gateway_mode', _('指定网关'));
+		var gateway = s.option(form.ListValue, 'gateway_mode', _('Device Gateway'));
 		gateway.editable = true;
 		gateway.rmempty = false;
 		gateway.default = 'inherit';
@@ -279,8 +340,8 @@ return view.extend({
 			});
 			if (value && this.keylist.indexOf(value) < 0)
 				this.value(value, value.indexOf('legacy:') === 0
-					? _('旧规则 · %s').format(value.slice(7))
-					: _('缺失的预设 · %s').format(value));
+					? _('Legacy rule · %s').format(value.slice(7))
+					: _('Missing preset · %s').format(value));
 			return renderGateway.call(this, id, index, value);
 		};
 		gateway.cfgvalue = function(id) {
@@ -310,7 +371,7 @@ return view.extend({
 		var removePreset = presets.handleRemove;
 		presets.handleRemove = function(id, ev) {
 			if (references(id)) {
-				ui.addNotification(null, E('p', _('这个预设仍有设备在用，请先更改这些设备的网关。')));
+				ui.addNotification(null, E('p', _('This preset is still used by devices. Change the gateway for those devices first.')));
 				return Promise.resolve();
 			}
 			return removePreset.call(this, id, ev);
@@ -320,19 +381,19 @@ return view.extend({
 				var current = uci.get(config, id, 'address');
 				return current && current !== presetIp.formvalue(id);
 			}).reduce(function(count, id) { return count + references(id); }, 0);
-			return !affected || window.confirm(_('修改网关预设会影响 %s 台设备。继续应用？').format(affected));
+			return !affected || window.confirm(_('Changing this gateway preset affects %s devices. Continue applying?').format(affected));
 		};
 
 		var dnsChoices = {
-			inherit: _('继承当前网络的 DNS'),
-			ali: _('阿里 DNS · 223.5.5.5 / 223.6.6.6'),
-			tencent: _('腾讯 DNSPod · 119.29.29.29'),
+			inherit: _('Inherit DNS from the current network'),
+			ali: _('Ali DNS · 223.5.5.5 / 223.6.6.6'),
+			tencent: _('Tencent DNSPod · 119.29.29.29'),
 			'114': _('114 DNS · 114.114.114.114')
 		};
 		function isDnsChoice(value) {
 			return Object.prototype.hasOwnProperty.call(dnsChoices, value);
 		}
-		var dnsOpt = s.option(form.Value, 'dns_mode', _('指定 DNS'));
+		var dnsOpt = s.option(form.Value, 'dns_mode', _('Custom DNS'));
 		dnsOpt.rmempty = false;
 		dnsOpt.editable = true;
 		dnsOpt.default = 'inherit';
@@ -343,7 +404,7 @@ return view.extend({
 			if (isDnsChoice(value))
 				return true;
 			return value.trim() && value.trim().split(/[\s,]+/).every(isIPv4)
-				? true : _('请输入一个或多个 IPv4 DNS，可用逗号分隔。');
+				? true : _('Enter one or more IPv4 DNS servers, separated by commas.');
 		};
 		dnsOpt.cfgvalue = function(id) {
 			var mode = uci.get(config, id, 'dns_mode');
@@ -363,17 +424,17 @@ return view.extend({
 		};
 
 		var status = E('p');
-		var statusSummary = E('summary', { style: 'cursor:pointer' }, _('DHCP 同步记录'));
+		var statusSummary = E('summary', { style: 'cursor:pointer' }, _('DHCP synchronization log'));
 		var diagnostics = E('details', { 'class': 'cbi-section' }, [statusSummary, status,
-			E('p', {}, _('这是路由器侧的规则加载记录。设备收到新参数的时间取决于 DHCP 续租。'))
+			E('p', {}, _('This is the router-side rule loading log. Devices receive the new parameters when their DHCP leases are renewed.'))
 		]);
 		function showStatus(value) {
-			var next = value.trim() || _('暂无后台同步记录。');
+			var next = value.trim() || _('No background synchronization records yet.');
 			if (next === status.textContent)
 				return;
-			var failed = next.indexOf('错误：') >= 0;
-			status.textContent = next;
-			statusSummary.textContent = failed ? _('DHCP 同步失败') : _('DHCP 同步记录');
+			var failed = next.indexOf('Error:') >= 0;
+			status.textContent = backendStatusText(next);
+			statusSummary.textContent = failed ? _('DHCP synchronization failed') : _('DHCP synchronization log');
 			if (failed)
 				diagnostics.open = true;
 		}

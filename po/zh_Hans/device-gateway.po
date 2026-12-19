@@ -1,0 +1,369 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: luci-app-device-gateway 1.0.0\n"
+"PO-Revision-Date: 2026-12-19 07:00+0000\n"
+"Last-Translator: MaoFan i18n migration\n"
+"Language-Team: Simplified Chinese\n"
+"Language: zh_Hans\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-app-device-gateway/htdocs/luci-static/resources/view/device-gateway/rules.js:46
+msgid "%s already has DNS specified by existing DHCP tag %s"
+msgstr "%s 已经由现有 DHCP 标签 %s 指定 DNS"
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-app-device-gateway/htdocs/luci-static/resources/view/device-gateway/rules.js:45
+msgid "%s already has a gateway specified by existing DHCP tag %s"
+msgstr "%s 已经由现有 DHCP 标签 %s 指定网关"
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-app-device-gateway/htdocs/luci-static/resources/view/device-gateway/rules.js:43
+msgid ""
+"%s already has a system static lease (%s); adjust the original lease instead"
+msgstr "%s 已经存在系统静态租约（%s）；请改为调整原租约"
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-app-device-gateway/htdocs/luci-static/resources/view/device-gateway/rules.js:44
+msgid ""
+"%s belongs to a multi-MAC static lease, so gateway or DNS cannot be appended "
+"separately"
+msgstr "%s 属于多 MAC 静态租约，无法单独追加网关或 DNS"
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-app-device-gateway/htdocs/luci-static/resources/view/device-gateway/rules.js:42
+msgid "%s conflicts with an existing DHCP configuration name"
+msgstr "%s 与现有 DHCP 配置名称冲突"
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-app-device-gateway/htdocs/luci-static/resources/view/device-gateway/rules.js:47
+msgid "%s conflicts with an existing DHCP tag name"
+msgstr "%s 与现有 DHCP 标签名称冲突"
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-app-device-gateway/htdocs/luci-static/resources/view/device-gateway/rules.js:41
+msgid "%s is already used by another system static lease"
+msgstr "%s 已被另一个系统静态租约使用"
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-app-device-gateway/htdocs/luci-static/resources/view/device-gateway/rules.js:391
+msgid "114 DNS · 114.114.114.114"
+msgstr "114 DNS · 114.114.114.114"
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-app-device-gateway/htdocs/luci-static/resources/view/device-gateway/rules.js:284
+msgid "A rule for this MAC address already exists."
+msgstr "该 MAC 地址已经存在规则中。"
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-app-device-gateway/htdocs/luci-static/resources/view/device-gateway/rules.js:163
+msgid "Add"
+msgstr "添加"
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-app-device-gateway/htdocs/luci-static/resources/view/device-gateway/rules.js:159
+msgid "Add bypass router form"
+msgstr "新增旁路由表单"
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-app-device-gateway/htdocs/luci-static/resources/view/device-gateway/rules.js:251
+msgid "Add device"
+msgstr "添加设备"
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-app-device-gateway/htdocs/luci-static/resources/view/device-gateway/rules.js:194
+msgid "Add gateway"
+msgstr "添加网关"
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-app-device-gateway/htdocs/luci-static/resources/view/device-gateway/rules.js:389
+msgid "Ali DNS · 223.5.5.5 / 223.6.6.6"
+msgstr "阿里 DNS · 223.5.5.5 / 223.6.6.6"
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-app-device-gateway/htdocs/luci-static/resources/view/device-gateway/rules.js:119
+msgid ""
+"Assign fixed IPv4 addresses, gateways, and DNS servers to selected devices. "
+"When both gateway and DNS are inherited, only the fixed IP address is "
+"assigned. IPv6 is configured separately by the system."
+msgstr ""
+"为指定设备分配固定 IPv4 地址、网关和 DNS。网关和 DNS 均选择继承时，只分配固"
+"定 IP。IPv6 由系统单独配置。"
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-app-device-gateway/htdocs/luci-static/resources/view/device-gateway/rules.js:149
+msgid "Bypass router IPv4 address"
+msgstr "旁路由 IPv4 地址"
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-app-device-gateway/htdocs/luci-static/resources/view/device-gateway/rules.js:148
+msgid "Bypass router name"
+msgstr "旁路由名称"
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-app-device-gateway/htdocs/luci-static/resources/view/device-gateway/rules.js:206
+msgid "Cancel"
+msgstr "取消"
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-app-device-gateway/htdocs/luci-static/resources/view/device-gateway/rules.js:384
+msgid "Changing this gateway preset affects %s devices. Continue applying?"
+msgstr "修改网关预设会影响 %s 台设备。继续应用？"
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-app-device-gateway/htdocs/luci-static/resources/view/device-gateway/rules.js:396
+msgid "Custom DNS"
+msgstr "自定义 DNS"
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-app-device-gateway/htdocs/luci-static/resources/view/device-gateway/rules.js:39
+msgid "Custom DNS for rule %s is empty"
+msgstr "规则 %s 的自定义 DNS 为空"
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-app-device-gateway/htdocs/luci-static/resources/view/device-gateway/rules.js:26
+msgid ""
+"DHCP failed to start and automatic rollback did not pass verification; check "
+"the system log"
+msgstr "DHCP 启动失败，且自动回滚未通过验证；请检查系统日志"
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-app-device-gateway/htdocs/luci-static/resources/view/device-gateway/rules.js:27
+msgid "DHCP rules loaded; waiting for clients to renew leases"
+msgstr "DHCP 规则已加载；等待客户端续租"
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-app-device-gateway/htdocs/luci-static/resources/view/device-gateway/rules.js:437
+msgid "DHCP synchronization failed"
+msgstr "DHCP 同步失败"
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-app-device-gateway/htdocs/luci-static/resources/view/device-gateway/rules.js:427
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-app-device-gateway/htdocs/luci-static/resources/view/device-gateway/rules.js:437
+msgid "DHCP synchronization log"
+msgstr "DHCP 同步日志"
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-app-device-gateway/htdocs/luci-static/resources/view/device-gateway/rules.js:133
+msgid "Default gateway"
+msgstr "默认网关"
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-app-device-gateway/htdocs/luci-static/resources/view/device-gateway/rules.js:142
+msgid "Default gateway (inherits DHCP settings from the current network)"
+msgstr "默认网关（继承当前网络的 DHCP 设置）"
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-app-device-gateway/htdocs/luci-static/resources/view/device-gateway/rules.js:133
+msgid "Default gateway · %s"
+msgstr "默认网关 · %s"
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-app-device-gateway/htdocs/luci-static/resources/view/device-gateway/rules.js:141
+msgid "Default gateway · %s (current LAN address, read-only)"
+msgstr "默认网关 · %s（当前 LAN 地址，只读）"
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-app-device-gateway/htdocs/luci-static/resources/view/device-gateway/rules.js:264
+msgid "Device / MAC"
+msgstr "设备 / MAC"
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-app-device-gateway/htdocs/luci-static/resources/view/device-gateway/rules.js:118
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-app-device-gateway/htdocs/luci-static/resources/view/device-gateway/rules.js:328
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-app-device-gateway/root/usr/share/luci/menu.d/luci-app-device-gateway.json:3
+msgid "Device Gateway"
+msgstr "指定网关"
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-app-device-gateway/htdocs/luci-static/resources/view/device-gateway/rules.js:259
+msgid "Device name"
+msgstr "设备名称"
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-app-device-gateway/htdocs/luci-static/resources/view/device-gateway/rules.js:246
+msgid "Device rules"
+msgstr "设备规则"
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-app-device-gateway/htdocs/luci-static/resources/view/device-gateway/rules.js:36
+msgid "Duplicate MAC address: %s"
+msgstr "MAC 地址重复：%s"
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-app-device-gateway/htdocs/luci-static/resources/view/device-gateway/rules.js:37
+msgid "Duplicate fixed IP: %s"
+msgstr "固定 IP 重复：%s"
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-app-device-gateway/htdocs/luci-static/resources/view/device-gateway/rules.js:254
+msgid "Enable"
+msgstr "启用"
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-app-device-gateway/htdocs/luci-static/resources/view/device-gateway/rules.js:125
+msgid "Enable device gateway rules"
+msgstr "启用设备网关规则"
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-app-device-gateway/htdocs/luci-static/resources/view/device-gateway/rules.js:174
+msgid "Enter a preset name."
+msgstr "请输入预设名称。"
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-app-device-gateway/htdocs/luci-static/resources/view/device-gateway/rules.js:175
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-app-device-gateway/htdocs/luci-static/resources/view/device-gateway/rules.js:240
+msgid "Enter a valid IPv4 address."
+msgstr "请输入有效的 IPv4 地址。"
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-app-device-gateway/htdocs/luci-static/resources/view/device-gateway/rules.js:407
+msgid "Enter one or more IPv4 DNS servers, separated by commas."
+msgstr "请输入一个或多个 IPv4 DNS，可用逗号分隔。"
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-app-device-gateway/htdocs/luci-static/resources/view/device-gateway/rules.js:55
+msgid "Error:"
+msgstr "错误："
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-app-device-gateway/htdocs/luci-static/resources/view/device-gateway/rules.js:148
+msgid "Example: Bypass router A"
+msgstr "示例：旁路由 A"
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-app-device-gateway/htdocs/luci-static/resources/view/device-gateway/rules.js:260
+msgid "Example: Living room TV"
+msgstr "示例：客厅电视"
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-app-device-gateway/htdocs/luci-static/resources/view/device-gateway/rules.js:16
+msgid "Failed to read DNS preset"
+msgstr "读取 DNS 预设失败"
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-app-device-gateway/htdocs/luci-static/resources/view/device-gateway/rules.js:15
+msgid "Failed to read gateway preset"
+msgstr "读取网关预设失败"
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-app-device-gateway/htdocs/luci-static/resources/view/device-gateway/rules.js:307
+msgid "Filled automatically after selecting a device"
+msgstr "选择设备后自动填写"
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-app-device-gateway/htdocs/luci-static/resources/view/device-gateway/rules.js:304
+msgid "Fixed IP"
+msgstr "固定 IP"
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-app-device-gateway/htdocs/luci-static/resources/view/device-gateway/rules.js:252
+msgid ""
+"Fixed private MAC addresses work correctly. If a phone rotates randomized "
+"MAC addresses, set the private address mode for that Wi-Fi network to "
+"\"fixed\" first."
+msgstr ""
+"固定私有 MAC 可以正常使用；若手机定期轮换随机 MAC，请先将该 Wi-Fi 的私有地址"
+"模式设为“固定”。"
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-app-device-gateway/htdocs/luci-static/resources/view/device-gateway/rules.js:32
+msgid "Gateway preset for rule %s does not exist or is invalid"
+msgstr "规则 %s 的网关预设不存在或无效"
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-app-device-gateway/htdocs/luci-static/resources/view/device-gateway/rules.js:130
+msgid "Gateway presets"
+msgstr "网关预设"
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-app-device-gateway/htdocs/luci-static/resources/view/device-gateway/rules.js:21
+msgid ""
+"Generated DHCP rules failed dnsmasq validation; original configuration "
+"preserved"
+msgstr "生成的 DHCP 规则未通过 dnsmasq 校验；已保留原配置"
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-app-device-gateway/htdocs/luci-static/resources/view/device-gateway/rules.js:121
+msgid "Global settings"
+msgstr "全局设置"
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-app-device-gateway/root/usr/share/rpcd/acl.d/luci-app-device-gateway.json:3
+msgid "Grant access to device-specific DHCP gateway settings"
+msgstr "允许访问按设备划分的 DHCP 网关设置"
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-app-device-gateway/htdocs/luci-static/resources/view/device-gateway/rules.js:149
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-app-device-gateway/htdocs/luci-static/resources/view/device-gateway/rules.js:217
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-app-device-gateway/htdocs/luci-static/resources/view/device-gateway/rules.js:229
+msgid "IPv4 address"
+msgstr "IPv4 地址"
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-app-device-gateway/htdocs/luci-static/resources/view/device-gateway/rules.js:388
+msgid "Inherit DNS from the current network"
+msgstr "继承当前网络的 DNS"
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-app-device-gateway/htdocs/luci-static/resources/view/device-gateway/rules.js:38
+msgid "Invalid DNS preset in rule %s"
+msgstr "规则 %s 的 DNS 预设无效"
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-app-device-gateway/htdocs/luci-static/resources/view/device-gateway/rules.js:40
+msgid "Invalid DNS server in rule %s: %s"
+msgstr "规则 %s 中的 DNS 服务器无效：%s"
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-app-device-gateway/htdocs/luci-static/resources/view/device-gateway/rules.js:33
+msgid "Invalid MAC address in rule %s: %s"
+msgstr "规则 %s 中的 MAC 地址无效：%s"
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-app-device-gateway/htdocs/luci-static/resources/view/device-gateway/rules.js:34
+msgid "Invalid fixed IP in rule %s: %s"
+msgstr "规则 %s 中的固定 IP 无效：%s"
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-app-device-gateway/htdocs/luci-static/resources/view/device-gateway/rules.js:35
+msgid "Invalid gateway in rule %s: %s"
+msgstr "规则 %s 中的网关无效：%s"
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-app-device-gateway/htdocs/luci-static/resources/view/device-gateway/rules.js:17
+msgid "Legacy gateway migration failed"
+msgstr "旧版网关迁移失败"
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-app-device-gateway/htdocs/luci-static/resources/view/device-gateway/rules.js:343
+msgid "Legacy rule · %s"
+msgstr "旧规则 · %s"
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-app-device-gateway/htdocs/luci-static/resources/view/device-gateway/rules.js:344
+msgid "Missing preset · %s"
+msgstr "缺失的预设 · %s"
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-app-device-gateway/htdocs/luci-static/resources/view/device-gateway/rules.js:216
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-app-device-gateway/htdocs/luci-static/resources/view/device-gateway/rules.js:226
+msgid "Name"
+msgstr "名称"
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-app-device-gateway/htdocs/luci-static/resources/view/device-gateway/rules.js:432
+msgid "No background synchronization records yet."
+msgstr "暂无后台同步记录。"
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-app-device-gateway/htdocs/luci-static/resources/view/device-gateway/rules.js:268
+msgid "Select an online device or enter a MAC address manually."
+msgstr "可以从在线设备中选择，也可以手工输入 MAC 地址。"
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-app-device-gateway/htdocs/luci-static/resources/view/device-gateway/rules.js:20
+msgid ""
+"Staged rules were not written completely; original configuration preserved"
+msgstr "暂存规则未完整写入；已保留原配置"
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-app-device-gateway/htdocs/luci-static/resources/view/device-gateway/rules.js:23
+msgid "Synchronization complete; generated rules are unchanged"
+msgstr "同步完成；生成的规则没有变化"
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-app-device-gateway/htdocs/luci-static/resources/view/device-gateway/rules.js:390
+msgid "Tencent DNSPod · 119.29.29.29"
+msgstr "腾讯 DNSPod · 119.29.29.29"
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-app-device-gateway/htdocs/luci-static/resources/view/device-gateway/rules.js:25
+msgid ""
+"The new configuration failed to start; previous DHCP configuration restored"
+msgstr "新配置启动失败；已恢复原 DHCP 配置"
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-app-device-gateway/htdocs/luci-static/resources/view/device-gateway/rules.js:22
+msgid "The system DHCP configuration was modified concurrently; apply again"
+msgstr "系统 DHCP 配置被并发修改；请重新应用"
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-app-device-gateway/htdocs/luci-static/resources/view/device-gateway/rules.js:177
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-app-device-gateway/htdocs/luci-static/resources/view/device-gateway/rules.js:243
+msgid "This address already exists in the gateway presets."
+msgstr "这个地址已在网关预设中。"
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-app-device-gateway/htdocs/luci-static/resources/view/device-gateway/rules.js:313
+msgid "This fixed IP is already used by another rule."
+msgstr "该固定 IP 已被另一条规则使用。"
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-app-device-gateway/htdocs/luci-static/resources/view/device-gateway/rules.js:176
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-app-device-gateway/htdocs/luci-static/resources/view/device-gateway/rules.js:242
+msgid "This is the default gateway address, so no separate preset is needed."
+msgstr "这是默认网关地址，无需另建预设。"
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-app-device-gateway/htdocs/luci-static/resources/view/device-gateway/rules.js:429
+msgid ""
+"This is the router-side rule loading log. Devices receive the new parameters "
+"when their DHCP leases are renewed."
+msgstr "这是路由器侧的规则加载记录。设备收到新参数的时间取决于 DHCP 续租。"
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-app-device-gateway/htdocs/luci-static/resources/view/device-gateway/rules.js:374
+msgid ""
+"This preset is still used by devices. Change the gateway for those devices "
+"first."
+msgstr "这个预设仍有设备在用，请先更改这些设备的网关。"
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-app-device-gateway/htdocs/luci-static/resources/view/device-gateway/rules.js:18
+msgid "Unable to create temporary directory"
+msgstr "无法创建临时目录"
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-app-device-gateway/htdocs/luci-static/resources/view/device-gateway/rules.js:31
+msgid "Unable to generate DHCP rule (%s); original configuration preserved"
+msgstr "无法生成 DHCP 规则（%s）；已保留原配置"
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-app-device-gateway/htdocs/luci-static/resources/view/device-gateway/rules.js:19
+msgid "Unable to stage DHCP configuration"
+msgstr "无法暂存 DHCP 配置"
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-app-device-gateway/htdocs/luci-static/resources/view/device-gateway/rules.js:24
+msgid "Unable to write DHCP configuration; original configuration preserved"
+msgstr "无法写入 DHCP 配置；已保留原配置"
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-app-device-gateway/htdocs/luci-static/resources/view/device-gateway/rules.js:128
+msgid ""
+"When disabled, DHCP tags generated by this plugin are removed while existing "
+"user-created static leases are preserved."
+msgstr "关闭后会清理插件生成的 DHCP 标签，但保留用户原有的静态租约。"
